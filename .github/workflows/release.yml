@@ -1,0 +1,92 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate tag format and package.json version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+
+          if [[ ! "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag '${TAG}' must strictly match vMAJOR.MINOR.PATCH (e.g. v0.1.0) for Chrome/Firefox manifest compatibility."
+            exit 1
+          fi
+
+          TAG_VERSION="${TAG#v}"
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+
+          if [[ "${TAG_VERSION}" != "${PKG_VERSION}" ]]; then
+            echo "::error::Version mismatch: tag is '${TAG}' (${TAG_VERSION}), but package.json version is '${PKG_VERSION}'."
+            exit 1
+          fi
+
+          echo "tag=${TAG}" >> "${GITHUB_OUTPUT}"
+          echo "version=${TAG_VERSION}" >> "${GITHUB_OUTPUT}"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Type-check
+        run: pnpm run typecheck
+
+      - name: Run tests
+        run: pnpm test
+
+      - name: Build extensions
+        run: pnpm run build
+
+      - name: Package release ZIPs and checksums
+        shell: bash
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p release
+
+          CHROME_ZIP="github-readme-switcher-${TAG}-chrome.zip"
+          FIREFOX_ZIP="github-readme-switcher-${TAG}-firefox.zip"
+
+          (cd dist/chrome && zip -r "../../release/${CHROME_ZIP}" .)
+          (cd dist/firefox && zip -r "../../release/${FIREFOX_ZIP}" .)
+
+          (cd release && sha256sum "${CHROME_ZIP}" "${FIREFOX_ZIP}" > SHA256SUMS.txt)
+          cat release/SHA256SUMS.txt
+
+      - name: Create draft GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          gh release create "${TAG}" \
+            "release/github-readme-switcher-${TAG}-chrome.zip" \
+            "release/github-readme-switcher-${TAG}-firefox.zip" \
+            "release/SHA256SUMS.txt" \
+            --draft \
+            --title "${TAG}" \
+            --generate-notes
