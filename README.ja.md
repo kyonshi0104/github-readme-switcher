@@ -18,6 +18,29 @@ GitHub のリポジトリトップおよびディレクトリ（`/tree/...`）�
    - `?md=path/to/file.md` クエリと `history.pushState` / `popstate` 連動により、ブラウザの「戻る／進む」、ページリロード復元、`#heading` アンカーリンクに対応
    - デフォルト以外の `.md` 表示中のみ既存ヘッダー右側に相対パス表示と「標準 blob ページを開く（`↗`）」ボタンを統合し、`Edit` リンク先も追従
 
+## インストール手順
+
+### GitHub Releases から導入する
+
+[Releases](https://github.com/kyonshi0104/github-readme-switcher/releases) ページから、お使いのブラウザ向けの最新 ZIP をダウンロードしてください。
+
+- **Chrome / Edge**:
+  1. `github-readme-switcher-vX.Y.Z-chrome.zip` をダウンロードして展開する。
+  2. `chrome://extensions`（Edge は `edge://extensions`）を開き、「デベロッパー モード」を有効化する。
+  3. 「パッケージ化されていない拡張機能を読み込む」から展開したフォルダを選択する。
+- **Firefox**:
+  1. `github-readme-switcher-vX.Y.Z-firefox.zip` をダウンロードする。
+  2. `about:debugging#/runtime/this-firefox` を開く。
+  3. 「一時的なアドオンを読み込む...」からダウンロードした ZIP ファイル（または展開後の `manifest.json`）を選択する。
+  > 注意: 未署名パッケージのため、通常版の Firefox では一時的なアドオンとして読み込まれます（ブラウザ終了時に解除されます）。
+
+### ローカルビルドから読み込む
+
+`pnpm run build` 実行後以下から読み込んでください。
+
+- **Chrome / Edge**: `chrome://extensions`（Edge は `edge://extensions`）で「デベロッパー モード」を有効化し、「パッケージ化されていない拡張機能を読み込む」から `dist/chrome` フォルダを選択する。
+- **Firefox**: `about:debugging#/runtime/this-firefox` を開き、「一時的なアドオンを読み込む...」から `dist/firefox/manifest.json` を選択する。
+
 ## Setup, Build & Test
 
 ```bash
@@ -36,12 +59,3 @@ pnpm run build:chrome    # -> dist/chrome
 pnpm run build:firefox   # -> dist/firefox
 pnpm run watch:chrome
 ```
-
-## ブラウザへの読み込み手順
-
-- **Chrome / Edge**:
-  1. `chrome://extensions`（Edge は `edge://extensions`）を開き、「デベロッパー モード」を有効化する。
-  2. 「パッケージ化されていない拡張機能を読み込む」から `dist/chrome` フォルダを選択する。
-- **Firefox**:
-  1. `about:debugging#/runtime/this-firefox` を開く。
-  2. 「一時的なアドオンを読み込む...」から `dist/firefox/manifest.json` を選択する。

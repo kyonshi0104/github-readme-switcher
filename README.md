@@ -18,6 +18,28 @@ A lightweight browser extension that adds the following features to GitHub repos
    - Syncs `?md=path/to/file.md` query parameters with `history.pushState` / `popstate` to support browser Back/Forward navigation, page reload restoration, and `#heading` anchor links.
    - Only when viewing a non-default `.md` file, integrates the relative path display and an "Open standard blob page (`↗`)" button into the right side of the existing header, and updates the `Edit` link target accordingly.
 
+## Installation
+
+### From GitHub Releases
+
+Download the latest archive for your browser from the [Releases](https://github.com/kyonshi0104/github-readme-switcher/releases) page.
+- **Chrome / Edge**:
+  1. Download and extract `github-readme-switcher-vX.Y.Z-chrome.zip`.
+  2. Open `chrome://extensions` (or `edge://extensions` on Edge) and enable **Developer mode**.
+  3. Click **Load unpacked** and select the extracted folder.
+- **Firefox**:
+  1. Download `github-readme-switcher-vX.Y.Z-firefox.zip`.
+  2. Open `about:debugging#/runtime/this-firefox`.
+  3. Click **Load Temporary Add-on...** and select the downloaded ZIP file (or `manifest.json` after extracting).
+  > Note: Since the release archive is unsigned, standard Firefox loads it as a temporary add-on (removed on browser restart).
+
+### From Local Build
+
+After running `pnpm run build`:
+
+- **Chrome / Edge**: Open `chrome://extensions` (or `edge://extensions`), enable **Developer mode**, click **Load unpacked**, and select `dist/chrome`.
+- **Firefox**: Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on...**, and select `dist/firefox/manifest.json`.
+
 ## Setup, Build & Test
 
 ```bash
@@ -36,12 +58,3 @@ pnpm run build:chrome    # -> dist/chrome
 pnpm run build:firefox   # -> dist/firefox
 pnpm run watch:chrome
 ```
-
-## Loading in Your Browser
-
-- **Chrome / Edge**:
-  1. Open `chrome://extensions` (or `edge://extensions` on Edge) and enable **Developer mode**.
-  2. Click **Load unpacked** and select the `dist/chrome` directory.
-- **Firefox**:
-  1. Open `about:debugging#/runtime/this-firefox`.
-  2. Click **Load Temporary Add-on...** and select `dist/firefox/manifest.json`.
