@@ -4,6 +4,8 @@
 
 GitHub のリポジトリトップおよびディレクトリ（`/tree/...`）画面に以下の機能を追加する軽量ブラウザ拡張機能です。
 
+<img width="557" height="200" alt="image" src="https://github.com/user-attachments/assets/7052f876-a7e3-4735-ad7b-5f2a42d9803c" />
+
 ## 主な機能
 
 1. **他言語README のコントロールタブ追加**

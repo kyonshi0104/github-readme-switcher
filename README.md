@@ -4,6 +4,9 @@
 
 A lightweight browser extension that adds the following features to GitHub repository home and directory (`/tree/...`) pages.
 
+<img width="557" height="200" alt="image" src="https://github.com/user-attachments/assets/5faee132-79e2-49bd-9109-719beded7c52" />
+
+
 ## Features
 
 1. **Localized README Control Tabs (Primer-compliant)**
