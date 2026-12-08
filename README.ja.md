@@ -1,0 +1,47 @@
+# README Switcher for GitHub
+
+[English](./README.md) | **日本語**
+
+GitHub のリポジトリトップおよびディレクトリ（`/tree/...`）画面に以下の機能を追加する軽量ブラウザ拡張機能です。
+
+## 主な機能
+
+1. **他言語README のコントロールタブ追加**
+   - DOM 上のファイル一覧および README 内の翻訳リンクから `README.ja.md` / `README_zh-CN.md` / `docs/ja/README.md` 等を自動検出
+   - ハイブリッド表示により、優先言語は `README (JA)` のように1クリック直タブとして並べ、多言語リポジトリで溢れる言語は `🌐` ドロップダウンメニューに集約
+   - 優先言語の README が存在する場合は初回表示時に自動で切り替え（Popup から ON/OFF 変更可）
+2. **README 内 `.md` リンクのインライン切替**
+   - 同一リポジトリ内の `.md` / `.markdown` リンクをクリックした際、ページ遷移せず現在のビューワー内で表示を切り替えます
+   - GitHub 公式レンダリング済み HTMLを抽出・サニタイズし、GFM Alerts・Mermaid・数式・シンタックスハイライトを本家と同一に描画
+   - サブディレクトリ内の `.md` でも相対リンクや相対画像パスを自動解決し、セッション内 LRU メモリキャッシュで再表示
+3. **バニラ風の履歴・ヘッダー統合 & SPA 追従**
+   - `?md=path/to/file.md` クエリと `history.pushState` / `popstate` 連動により、ブラウザの「戻る／進む」、ページリロード復元、`#heading` アンカーリンクに対応
+   - デフォルト以外の `.md` 表示中のみ既存ヘッダー右側に相対パス表示と「標準 blob ページを開く（`↗`）」ボタンを統合し、`Edit` リンク先も追従
+
+## Setup, Build & Test
+
+```bash
+# 依存パッケージのインストール
+pnpm install
+
+# 型チェック & 単体テスト (Vitest + jsdom)
+pnpm run typecheck
+pnpm test
+
+# Chrome / Edge & Firefox 両ターゲットのビルド
+pnpm run build
+
+# 個別ビルド / ウォッチビルド
+pnpm run build:chrome    # -> dist/chrome
+pnpm run build:firefox   # -> dist/firefox
+pnpm run watch:chrome
+```
+
+## ブラウザへの読み込み手順
+
+- **Chrome / Edge**:
+  1. `chrome://extensions`（Edge は `edge://extensions`）を開き、「デベロッパー モード」を有効化する。
+  2. 「パッケージ化されていない拡張機能を読み込む」から `dist/chrome` フォルダを選択する。
+- **Firefox**:
+  1. `about:debugging#/runtime/this-firefox` を開く。
+  2. 「一時的なアドオンを読み込む...」から `dist/firefox/manifest.json` を選択する。

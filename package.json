@@ -1,0 +1,26 @@
+{
+  "name": "github-readme-extension",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser extension that adds localized README tabs and inline Markdown navigation on GitHub repository pages.",
+  "type": "module",
+  "packageManager": "pnpm@9.15.2",
+  "scripts": {
+    "build": "tsx scripts/build.ts chrome && tsx scripts/build.ts firefox",
+    "build:chrome": "tsx scripts/build.ts chrome",
+    "build:firefox": "tsx scripts/build.ts firefox",
+    "watch:chrome": "tsx scripts/build.ts chrome --watch",
+    "watch:firefox": "tsx scripts/build.ts firefox --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "jsdom": "^25.0.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "vitest": "^2.1.8"
+  }
+}

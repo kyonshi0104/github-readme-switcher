@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>README Switcher for GitHub</title>
+    <link rel="stylesheet" href="./popup.css" />
+  </head>
+  <body>
+    <main class="popup">
+      <header class="popup-header">
+        <div class="popup-title-group">
+          <svg aria-hidden="true" height="16" viewBox="0 0 16 16" width="16" class="popup-logo">
+            <path
+              d="M0 1.75A.75.75 0 0 1 .75 1h4.253c1.227 0 2.317.59 3 1.501A3.743 3.743 0 0 1 11.006 1h4.245a.75.75 0 0 1 .75.75v10.5a.75.75 0 0 1-.75.75h-4.507a2.25 2.25 0 0 0-1.591.659l-.622.621a.75.75 0 0 1-1.06 0l-.622-.621A2.25 2.25 0 0 0 5.258 13H.75a.75.75 0 0 1-.75-.75Zm7.251 10.324.004-5.073-.002-2.253A2.25 2.25 0 0 0 5.003 2.5H1.5v9h3.757a3.75 3.75 0 0 1 1.994.574ZM8.755 4.75l-.004 7.322a3.752 3.752 0 0 1 1.992-.572H14.5v-9h-3.495a2.25 2.25 0 0 0-2.25 2.25Z"
+            ></path>
+          </svg>
+          <h1>README Switcher for GitHub</h1>
+        </div>
+        <span id="save-status" class="save-status" aria-live="polite" data-i18n="popup_saved" hidden>Saved</span>
+      </header>
+
+      <section class="setting-section">
+        <label class="toggle-row" for="auto-switch">
+          <div class="setting-copy">
+            <span class="setting-label" data-i18n="popup_auto_switch_label">Auto-switch to preferred language</span>
+            <span class="setting-desc" data-i18n="popup_auto_switch_desc">Automatically open a preferred README on first load</span>
+          </div>
+          <input type="checkbox" id="auto-switch" class="toggle-input" />
+        </label>
+      </section>
+
+      <section class="setting-section">
+        <div class="setting-copy">
+          <span class="setting-label" data-i18n="popup_preferred_langs_label">Preferred languages</span>
+          <span class="setting-desc" data-i18n="popup_preferred_langs_desc">Priority order for direct tabs and auto-switching</span>
+        </div>
+
+        <ul
+          id="lang-list"
+          class="lang-list"
+          aria-label="Preferred languages list"
+          data-i18n-aria-label="popup_preferred_langs_aria"
+        ></ul>
+
+        <div class="lang-add-row">
+          <select
+            id="lang-select"
+            class="primer-select"
+            aria-label="Language to add"
+            data-i18n-aria-label="popup_add_lang_aria"
+          ></select>
+          <button type="button" id="lang-add-btn" class="primer-btn" data-i18n="popup_add_btn">Add</button>
+        </div>
+      </section>
+
+      <section class="setting-section">
+        <label class="inline-row" for="max-direct-tabs">
+          <div class="setting-copy">
+            <span class="setting-label" data-i18n="popup_max_direct_tabs_label">Max direct tabs</span>
+            <span class="setting-desc" data-i18n="popup_max_direct_tabs_desc">Extra languages appear in the 🌐 menu</span>
+          </div>
+          <select id="max-direct-tabs" class="primer-select compact-select">
+            <option value="0" data-i18n="popup_max_direct_tabs_zero">0 (All in 🌐)</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+          </select>
+        </label>
+      </section>
+    </main>
+    <script type="module" src="./popup.ts"></script>
+  </body>
+</html>

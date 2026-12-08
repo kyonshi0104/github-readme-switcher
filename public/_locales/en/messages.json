@@ -1,0 +1,62 @@
+{
+  "popup_saved": {
+    "message": "Saved",
+    "description": "Status badge shown briefly when settings are saved"
+  },
+  "popup_auto_switch_label": {
+    "message": "Auto-switch to preferred language",
+    "description": "Toggle label for automatic README language switching"
+  },
+  "popup_auto_switch_desc": {
+    "message": "Automatically open a preferred README on first load",
+    "description": "Description for automatic README language switching"
+  },
+  "popup_preferred_langs_label": {
+    "message": "Preferred languages",
+    "description": "Heading for preferred languages list"
+  },
+  "popup_preferred_langs_desc": {
+    "message": "Priority order for direct tabs and auto-switching",
+    "description": "Description for preferred languages list"
+  },
+  "popup_preferred_langs_aria": {
+    "message": "Preferred languages list",
+    "description": "Accessible label for preferred languages list"
+  },
+  "popup_preferred_langs_empty": {
+    "message": "No preferred languages set",
+    "description": "Empty state shown when no preferred languages are configured"
+  },
+  "popup_add_lang_aria": {
+    "message": "Language to add",
+    "description": "Accessible label for language selector dropdown"
+  },
+  "popup_add_btn": {
+    "message": "Add",
+    "description": "Button label to add a preferred language"
+  },
+  "popup_move_up": {
+    "message": "Move up",
+    "description": "Tooltip for moving a language higher in priority"
+  },
+  "popup_move_down": {
+    "message": "Move down",
+    "description": "Tooltip for moving a language lower in priority"
+  },
+  "popup_remove": {
+    "message": "Remove",
+    "description": "Tooltip for removing a preferred language"
+  },
+  "popup_max_direct_tabs_label": {
+    "message": "Max direct tabs",
+    "description": "Label for maximum direct tabs selector"
+  },
+  "popup_max_direct_tabs_desc": {
+    "message": "Extra languages appear in the 🌐 menu",
+    "description": "Description for maximum direct tabs selector"
+  },
+  "popup_max_direct_tabs_zero": {
+    "message": "0 (All in 🌐)",
+    "description": "Option label when zero direct tabs are shown"
+  }
+}

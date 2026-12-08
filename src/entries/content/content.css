@@ -1,0 +1,480 @@
+/* Non-destructive visibility control for GitHub's native React-owned overview body */
+[data-gh-readme-ext-mode="custom"] > *:not([data-gh-readme-ext-header]):not([data-gh-readme-ext-viewer]) {
+  display: none !important;
+}
+
+[data-gh-readme-ext-native-hidden="true"] {
+  display: none !important;
+}
+
+[data-gh-readme-ext-hidden-title="true"] {
+  display: none !important;
+}
+
+[data-gh-readme-ext-loading="true"] {
+  opacity: 0.55;
+  transition: opacity 120ms ease;
+  pointer-events: none;
+}
+
+/* Suppress native tab active underline & bold text while localized/inline Markdown is active */
+[data-gh-readme-ext-suppressed-active],
+[data-gh-readme-ext-suppressed-active] [data-component="text"] {
+  font-weight: 400 !important;
+  color: var(--fgColor-muted, var(--color-fg-muted, #848d97)) !important;
+}
+
+[data-gh-readme-ext-suppressed-active]:hover,
+[data-gh-readme-ext-suppressed-active]:hover [data-component="text"] {
+  color: var(--fgColor-default, var(--color-fg-default, #e6edf3)) !important;
+}
+
+[data-gh-readme-ext-suppressed-active]::after,
+[data-gh-readme-ext-suppressed-active]::before {
+  background: transparent !important;
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  opacity: 0 !important;
+}
+
+/* Cloned native Primer UnderlineNav item tweaks (do NOT override Primer's height/padding/::after) */
+.gh-readme-ext-cloned-tab {
+  cursor: pointer;
+  text-decoration: none !important;
+}
+
+.gh-readme-ext-leading-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fgColor-muted, var(--color-fg-muted, #848d97));
+  flex-shrink: 0;
+}
+
+.gh-readme-ext-cloned-tab[aria-current="page"] .gh-readme-ext-leading-icon,
+.gh-readme-ext-cloned-tab:hover .gh-readme-ext-leading-icon {
+  color: currentColor;
+}
+
+/* Match GitHub's `data-hide-icons-breakpoint="medium"` when no native SVG wrapper was cloned */
+@media (max-width: 767.98px) {
+  nav[data-hide-icons-breakpoint="medium"] .gh-readme-ext-leading-icon:not(.gh-readme-ext-leading-icon--always) {
+    display: none;
+  }
+}
+
+/* Subdirectory `/tree/...` synthetic tablist (when Primer UnderlineNav is absent) */
+.gh-readme-ext-subdir-tablist {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: auto;
+}
+
+.gh-readme-ext-tab-li {
+  list-style: none;
+}
+
+.gh-readme-ext-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  margin: 0 2px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fgColor-muted, var(--color-fg-muted, #656d76));
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 100ms ease, color 100ms ease;
+}
+
+.gh-readme-ext-tab:hover {
+  background-color: var(
+    --control-transparent-bgColor-hover,
+    var(--color-action-list-item-default-hover-bg, rgba(175, 184, 193, 0.2))
+  );
+  color: var(--fgColor-default, var(--color-fg-default, #1f2328));
+  text-decoration: none;
+}
+
+.gh-readme-ext-tab[data-active],
+.gh-readme-ext-tab[aria-selected="true"] {
+  color: var(--fgColor-default, var(--color-fg-default, #1f2328));
+  font-weight: 600;
+}
+
+.gh-readme-ext-tab[data-active]::after,
+.gh-readme-ext-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -6px;
+  left: 0;
+  height: 2px;
+  border-radius: 2px;
+  background-color: var(
+    --underlineNav-borderColor-active,
+    var(--color-primer-border-active, #fd8c73)
+  );
+}
+
+.gh-readme-ext-icon,
+.gh-readme-ext-caret {
+  fill: currentColor;
+  flex-shrink: 0;
+}
+
+.gh-readme-ext-caret {
+  opacity: 0.75;
+  margin-left: 2px;
+}
+
+/* Overflow language dropdown (Primer ActionMenu look) */
+.gh-readme-ext-dropdown {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+}
+
+.gh-readme-ext-dropdown-menu {
+  position: fixed;
+  z-index: 120;
+  min-width: 220px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--borderColor-default, var(--color-border-default, #d0d7de));
+  border-radius: 12px;
+  background-color: var(--overlay-bgColor, var(--bgColor-default, var(--color-canvas-overlay, #ffffff)));
+  color: var(--fgColor-default, var(--color-fg-default, #1f2328));
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  box-shadow: var(
+    --shadow-floating-small,
+    var(--color-overlay-shadow, 0 8px 24px rgba(140, 149, 159, 0.2))
+  );
+}
+
+.gh-readme-ext-dropdown-menu[hidden] {
+  display: none !important;
+}
+
+.gh-readme-ext-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fgColor-default, var(--color-fg-default, #1f2328));
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.gh-readme-ext-dropdown-item:hover {
+  background-color: var(
+    --control-transparent-bgColor-hover,
+    var(--color-action-list-item-default-hover-bg, rgba(175, 184, 193, 0.2))
+  );
+}
+
+.gh-readme-ext-check {
+  fill: currentColor;
+  flex-shrink: 0;
+  visibility: hidden;
+}
+
+.gh-readme-ext-dropdown-item[data-checked] .gh-readme-ext-check {
+  visibility: visible;
+}
+
+.gh-readme-ext-dropdown-item[data-checked] {
+  font-weight: 600;
+}
+
+/* Right-side header controls:
+   Mounted inside `readmeHeaderSlot` (or right actions wrapper) as a 0-width flex anchor
+   so GitHub's outer CSS Grid stays intact and `<nav data-hide-icons-breakpoint="medium">` never shrinks! */
+[data-gh-readme-ext-slot-host="true"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  align-self: center !important;
+  overflow: visible !important;
+}
+
+.gh-readme-ext-header-status-anchor {
+  position: relative;
+  width: 0;
+  height: 28px;
+  flex: 0 0 0px;
+  align-self: center;
+  overflow: visible;
+}
+
+.gh-readme-ext-header-status-anchor[hidden] {
+  display: none !important;
+}
+
+.gh-readme-ext-header-status {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+@media (max-width: 767.98px) {
+  .gh-readme-ext-header-status-anchor {
+    position: static;
+    width: auto;
+    height: auto;
+    flex: 0 1 auto;
+  }
+
+  .gh-readme-ext-header-status {
+    position: static;
+    transform: none;
+    margin-right: 4px;
+    max-width: 180px;
+  }
+}
+
+.gh-readme-ext-header-status[hidden] {
+  display: none !important;
+}
+
+.gh-readme-ext-path-link {
+  display: inline-block;
+  max-width: 240px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background-color: var(--bgColor-muted, var(--color-canvas-subtle, rgba(175, 184, 193, 0.15)));
+  border: 1px solid var(--borderColor-muted, var(--color-border-muted, rgba(208, 215, 222, 0.5)));
+  color: var(--fgColor-muted, var(--color-fg-muted, #656d76));
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 12px;
+  line-height: 18px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 100ms ease, border-color 100ms ease, background-color 100ms ease;
+}
+
+.gh-readme-ext-path-link[hidden],
+.gh-readme-ext-icon-btn[hidden] {
+  display: none !important;
+}
+
+.gh-readme-ext-path-link:hover {
+  color: var(--fgColor-default, var(--color-fg-default, #1f2328));
+  border-color: var(--borderColor-default, var(--color-border-default, #d0d7de));
+  text-decoration: none;
+}
+
+.gh-readme-ext-path-link[data-copied="true"] {
+  color: var(--fgColor-success, var(--color-success-fg, #1a7f37));
+  border-color: var(--borderColor-success-emphasis, var(--color-success-emphasis, #1f883d));
+}
+
+.gh-readme-ext-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  color: var(--fgColor-muted, var(--color-fg-muted, #656d76));
+  text-decoration: none;
+  transition: background-color 100ms ease, color 100ms ease;
+}
+
+.gh-readme-ext-icon-btn:hover {
+  background-color: var(
+    --control-transparent-bgColor-hover,
+    var(--color-action-list-item-default-hover-bg, rgba(175, 184, 193, 0.2))
+  );
+  color: var(--fgColor-default, var(--color-fg-default, #1f2328));
+}
+
+.gh-readme-ext-icon-btn svg {
+  fill: currentColor;
+}
+
+.gh-readme-ext-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--borderColor-default, var(--color-border-default, #d0d7de));
+  border-top-color: var(--fgColor-accent, var(--color-accent-fg, #0969da));
+  border-radius: 50%;
+  animation: gh-readme-ext-spin 0.65s linear infinite;
+  flex-shrink: 0;
+}
+
+.gh-readme-ext-spinner[hidden] {
+  display: none !important;
+}
+
+@keyframes gh-readme-ext-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Custom Markdown viewer container */
+.gh-readme-ext-viewer[hidden] {
+  display: none !important;
+}
+
+/* Primer-compliant Outline (Table of Contents) popover for localized / inline Markdown */
+.gh-readme-ext-outline-popover {
+  position: absolute;
+  z-index: 120;
+  width: 296px;
+  max-width: calc(100vw - 16px);
+  max-height: 420px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--borderColor-default, var(--color-border-default, #30363d));
+  border-radius: 12px;
+  background-color: var(--overlay-bgColor, var(--bgColor-default, var(--color-canvas-overlay, #161b22)));
+  box-shadow: var(
+    --shadow-floating-large,
+    var(--color-overlay-shadow, 0 8px 24px rgba(1, 4, 9, 0.45))
+  );
+  color: var(--fgColor-default, var(--color-fg-default, #e6edf3));
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  overflow: hidden;
+}
+
+.gh-readme-ext-outline-search-wrap {
+  padding: 10px 10px 8px;
+  flex-shrink: 0;
+}
+
+.gh-readme-ext-outline-input-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border: 1px solid var(--borderColor-default, var(--color-border-default, #30363d));
+  border-radius: 6px;
+  background-color: var(--bgColor-default, var(--color-canvas-default, #0d1117));
+  transition: border-color 80ms ease, box-shadow 80ms ease;
+}
+
+.gh-readme-ext-outline-input-box:focus-within {
+  border-color: var(--focus-outlineColor, var(--fgColor-accent, #1f6feb));
+  box-shadow: 0 0 0 1px var(--focus-outlineColor, var(--fgColor-accent, #1f6feb));
+}
+
+.gh-readme-ext-outline-filter-icon {
+  fill: var(--fgColor-muted, var(--color-fg-muted, #848d97));
+  flex-shrink: 0;
+}
+
+.gh-readme-ext-outline-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--fgColor-default, var(--color-fg-default, #e6edf3));
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.gh-readme-ext-outline-input::placeholder {
+  color: var(--fgColor-muted, var(--color-fg-muted, #848d97));
+}
+
+.gh-readme-ext-outline-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 8px 8px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gh-readme-ext-outline-li {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.gh-readme-ext-outline-item {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fgColor-default, var(--color-fg-default, #e6edf3));
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.gh-readme-ext-outline-item:hover,
+.gh-readme-ext-outline-item[data-kb-focus] {
+  background-color: var(
+    --control-transparent-bgColor-hover,
+    var(--color-action-list-item-default-hover-bg, rgba(177, 186, 196, 0.12))
+  );
+}
+
+.gh-readme-ext-outline-item[data-current="true"] {
+  font-weight: 600;
+  background-color: var(
+    --control-transparent-bgColor-selected,
+    var(--control-transparent-bgColor-hover, rgba(177, 186, 196, 0.12))
+  );
+}
+
+.gh-readme-ext-outline-item[data-current="true"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 3px;
+  border-radius: 3px;
+  background-color: var(--fgColor-accent, var(--color-accent-fg, #2f81f7));
+}
+
+.gh-readme-ext-outline-empty {
+  padding: 12px;
+  text-align: center;
+  color: var(--fgColor-muted, var(--color-fg-muted, #848d97));
+  font-size: 13px;
+}
+
