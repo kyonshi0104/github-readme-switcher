@@ -207,8 +207,10 @@
 }
 
 /* Right-side header controls:
-   Mounted inside `readmeHeaderSlot` (or right actions wrapper) as a 0-width flex anchor
-   so GitHub's outer CSS Grid stays intact and `<nav data-hide-icons-breakpoint="medium">` never shrinks! */
+   Mounted inside `readmeHeaderSlot` (or right actions wrapper) as a 0-width overlay anchor
+   when horizontal space allows (so Primer's UnderlineNav never shrinks or hides tab icons),
+   and automatically switches to inline flow (`data-gh-readme-ext-layout="inline"`) when
+   space is too tight to avoid overlapping tabs or the "More" button. */
 [data-gh-readme-ext-slot-host="true"] {
   display: inline-flex !important;
   align-items: center !important;
@@ -241,12 +243,33 @@
   white-space: nowrap;
 }
 
+.gh-readme-ext-header-status-anchor[data-gh-readme-ext-layout="inline"] {
+  position: static;
+  width: auto;
+  height: auto;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: visible;
+}
+
+.gh-readme-ext-header-status-anchor[data-gh-readme-ext-layout="inline"] .gh-readme-ext-header-status {
+  position: static;
+  transform: none;
+  margin-right: 4px;
+  min-width: 0;
+}
+
+.gh-readme-ext-header-status-anchor[data-gh-readme-ext-layout="inline"] .gh-readme-ext-path-link {
+  max-width: 160px;
+}
+
 @media (max-width: 767.98px) {
   .gh-readme-ext-header-status-anchor {
     position: static;
     width: auto;
     height: auto;
     flex: 0 1 auto;
+    min-width: 0;
   }
 
   .gh-readme-ext-header-status {
@@ -254,6 +277,7 @@
     transform: none;
     margin-right: 4px;
     max-width: 180px;
+    min-width: 0;
   }
 }
 
@@ -263,7 +287,9 @@
 
 .gh-readme-ext-path-link {
   display: inline-block;
-  max-width: 240px;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: var(--gh-readme-ext-path-max-width, 240px);
   padding: 2px 8px;
   border-radius: 6px;
   background-color: var(--bgColor-muted, var(--color-canvas-subtle, rgba(175, 184, 193, 0.15)));
@@ -300,6 +326,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   width: 32px;
   height: 32px;
   border-radius: 6px;
