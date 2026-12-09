@@ -27,16 +27,25 @@ function formatCompactDisplayPath(path: string, currentDir: string): string {
   return `…${display.slice(-33)}`;
 }
 
+const OVERLAY_SAFETY_GAP_PX = 12;
+const OVERLAY_ICON_AND_GAP_PX = 44; // open button (32px) + gap/margin
+const OVERLAY_MIN_PATH_WIDTH_PX = 76;
+const OVERLAY_DEFAULT_MAX_PATH_PX = 240;
+const INLINE_RECOVER_HYSTERESIS_PX = 16;
+
 /**
- * Mounts the right-side header status bar inside a zero-flex-width anchor so showing it
- * never shrinks Primer's `<nav data-hide-icons-breakpoint="medium">` below 768px,
- * and keeps GitHub's native Edit link synchronized with the active Markdown file.
+ * Mounts the right-side header status bar inside `readmeHeaderSlot` (or the right actions
+ * wrapper). Uses a 0-width overlay anchor when there is enough horizontal space so Primer's
+ * `<nav>` never shrinks or hides tab icons, shrinks the path pill first when space is tight,
+ * and falls back to inline (in-flow) layout only when it would otherwise overlap tabs or "More".
  */
 export function mountHeaderStatus(
   doc: Document,
   dom: ReadmeOverviewDom,
   signal: AbortSignal,
 ): HeaderStatusController {
+  const win = doc.defaultView ?? window;
+
   const rightStatusAnchor = doc.createElement('div');
   rightStatusAnchor.className = 'gh-readme-ext-header-status-anchor';
   rightStatusAnchor.setAttribute('data-gh-readme-ext-ui', 'header-status');
@@ -89,6 +98,126 @@ export function mountHeaderStatus(
   rightStatusAnchor.appendChild(rightStatusGroup);
 
   let currentSlotHost: HTMLElement | null = null;
+  let isInlineFallback = false;
+  let inlineEnteredHeaderWidth = 0;
+  let layoutRafId: number | null = null;
+
+  const setOverlayMode = (maxPathWidthPx: number | null): void => {
+    isInlineFallback = false;
+    inlineEnteredHeaderWidth = 0;
+    rightStatusAnchor.removeAttribute('data-gh-readme-ext-layout');
+    if (maxPathWidthPx !== null) {
+      rightStatusAnchor.style.setProperty('--gh-readme-ext-path-max-width', `${Math.floor(maxPathWidthPx)}px`);
+    } else {
+      rightStatusAnchor.style.removeProperty('--gh-readme-ext-path-max-width');
+    }
+  };
+
+  const setInlineMode = (headerWidth: number): void => {
+    isInlineFallback = true;
+    inlineEnteredHeaderWidth = headerWidth;
+    rightStatusAnchor.setAttribute('data-gh-readme-ext-layout', 'inline');
+    rightStatusAnchor.style.removeProperty('--gh-readme-ext-path-max-width');
+  };
+
+  const measureLeftNavRightEdge = (): number | null => {
+    const navRoot =
+      dom.nativeTabList?.closest('nav') ??
+      dom.nativeTabList ??
+      dom.headerBar.querySelector<HTMLElement>('.gh-readme-ext-subdir-tablist');
+    if (!navRoot) return null;
+
+    let maxRight = 0;
+    const items = navRoot.querySelectorAll<HTMLElement>('li, button, a');
+    for (const el of items) {
+      if (el.closest('[data-gh-readme-ext-ui="header-status"]')) continue;
+      if (el.hidden) continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) continue;
+      if (rect.right > maxRight) {
+        maxRight = rect.right;
+      }
+    }
+    return maxRight > 0 ? maxRight : null;
+  };
+
+  const evaluateLayout = (forceRecheck = false): void => {
+    if (rightStatusAnchor.hidden || !rightStatusAnchor.isConnected) {
+      return;
+    }
+
+    const headerRect = dom.headerBar.getBoundingClientRect();
+    // Skip in non-layout environments (e.g. jsdom)
+    if (headerRect.width <= 0) {
+      return;
+    }
+
+    // Below 768px CSS handles inline layout directly
+    const viewportWidth = doc.documentElement.clientWidth || win.innerWidth || 0;
+    if (viewportWidth > 0 && viewportWidth < 768) {
+      setOverlayMode(null);
+      return;
+    }
+
+    // Hysteresis: while in inline fallback, avoid oscillating back to overlay until
+    // the header has grown noticeably wider (or content/file changed via forceRecheck).
+    if (isInlineFallback) {
+      if (!forceRecheck && headerRect.width <= inlineEnteredHeaderWidth + INLINE_RECOVER_HYSTERESIS_PX) {
+        return;
+      }
+      // Temporarily restore overlay mode to measure true un-shrunk nav width
+      setOverlayMode(null);
+    } else {
+      // Clear any previous dynamic shrink before measuring natural width
+      rightStatusAnchor.style.removeProperty('--gh-readme-ext-path-max-width');
+    }
+
+    const leftNavRight = measureLeftNavRightEdge();
+    if (leftNavRight === null) {
+      return;
+    }
+
+    const anchorRect = rightStatusAnchor.getBoundingClientRect();
+    const availableSpace = anchorRect.left - leftNavRight - OVERLAY_SAFETY_GAP_PX;
+    const naturalStatusWidth = rightStatusGroup.getBoundingClientRect().width;
+
+    if (naturalStatusWidth <= 0) {
+      return;
+    }
+
+    if (availableSpace >= naturalStatusWidth) {
+      // Plenty of space: keep 0-width overlay with full path width (tab icons stay intact)
+      setOverlayMode(null);
+      return;
+    }
+
+    // Try shrinking only the path badge while staying in 0-width overlay mode
+    const extraNonPathWidth = (spinnerEl.hidden ? 0 : 20) + OVERLAY_ICON_AND_GAP_PX;
+    const allowablePathWidth = availableSpace - extraNonPathWidth;
+    if (!pathBadge.hidden && allowablePathWidth >= OVERLAY_MIN_PATH_WIDTH_PX) {
+      setOverlayMode(Math.min(OVERLAY_DEFAULT_MAX_PATH_PX, allowablePathWidth));
+      return;
+    }
+
+    // Not enough space even when shrunk: fall back to inline flow so Primer avoids overlap
+    setInlineMode(headerRect.width);
+  };
+
+  const scheduleEvaluateLayout = (forceRecheck = false): void => {
+    if (layoutRafId !== null && typeof win.cancelAnimationFrame === 'function') {
+      win.cancelAnimationFrame(layoutRafId);
+      layoutRafId = null;
+    }
+    if (typeof win.requestAnimationFrame === 'function') {
+      layoutRafId = win.requestAnimationFrame(() => {
+        layoutRafId = null;
+        evaluateLayout(forceRecheck);
+      });
+    } else {
+      evaluateLayout(forceRecheck);
+    }
+  };
+
   const ensureMounted = (): void => {
     if (rightStatusAnchor.isConnected && dom.headerBar.contains(rightStatusAnchor)) {
       return;
@@ -110,6 +239,19 @@ export function mountHeaderStatus(
   };
 
   ensureMounted();
+
+  let resizeObserver: ResizeObserver | null = null;
+  if (typeof win.ResizeObserver === 'function') {
+    resizeObserver = new win.ResizeObserver(() => {
+      scheduleEvaluateLayout(false);
+    });
+    resizeObserver.observe(dom.headerBar);
+    const navRoot = dom.nativeTabList?.closest('nav') ?? dom.nativeTabList;
+    if (navRoot && navRoot !== dom.headerBar) {
+      resizeObserver.observe(navRoot);
+    }
+  }
+  win.addEventListener('resize', () => scheduleEvaluateLayout(false), { passive: true, signal });
 
   const findEditAnchor = (): HTMLAnchorElement | null =>
     dom.headerBar.querySelector<HTMLAnchorElement>('a[href*="/edit/"]');
@@ -149,6 +291,7 @@ export function mountHeaderStatus(
       ensureMounted();
       rightStatusAnchor.hidden = false;
       syncEditLinkHref(context, path, ref);
+      scheduleEvaluateLayout(true);
     },
 
     showDefault(context) {
@@ -158,6 +301,7 @@ export function mountHeaderStatus(
       pathBadge.hidden = true;
       openBlobBtn.hidden = true;
       rightStatusAnchor.hidden = spinnerEl.hidden;
+      setOverlayMode(null);
       syncEditLinkHref(context, context.defaultReadmePath, context.ref);
     },
 
@@ -165,6 +309,7 @@ export function mountHeaderStatus(
       spinnerEl.hidden = true;
       currentActivePath = '';
       rightStatusAnchor.hidden = true;
+      setOverlayMode(null);
       restoreDefaultEditLinkHref();
     },
 
@@ -176,22 +321,30 @@ export function mountHeaderStatus(
           openBlobBtn.hidden = true;
         }
         rightStatusAnchor.hidden = false;
+        scheduleEvaluateLayout(false);
       } else if (!currentActivePath) {
         rightStatusAnchor.hidden = true;
+        setOverlayMode(null);
       }
     },
 
     hideSpinner() {
       spinnerEl.hidden = true;
+      scheduleEvaluateLayout(false);
     },
 
     resync(context, path, ref) {
       ensureMounted();
       syncEditLinkHref(context, path, ref);
+      scheduleEvaluateLayout(true);
     },
 
     destroy() {
       if (copyFeedbackTimer) clearTimeout(copyFeedbackTimer);
+      if (layoutRafId !== null && typeof win.cancelAnimationFrame === 'function') {
+        win.cancelAnimationFrame(layoutRafId);
+      }
+      resizeObserver?.disconnect();
       currentSlotHost?.removeAttribute('data-gh-readme-ext-slot-host');
       restoreDefaultEditLinkHref();
       rightStatusAnchor.remove();
