@@ -58,5 +58,21 @@
   "popup_max_direct_tabs_zero": {
     "message": "0 (All in 🌐)",
     "description": "Option label when zero direct tabs are shown"
+  },
+  "popup_show_copy_path_label": {
+    "message": "Show copy path button",
+    "description": "Toggle label for showing the clickable file path copy badge in the header"
+  },
+  "popup_show_copy_path_desc": {
+    "message": "Show the clickable file path badge in the header",
+    "description": "Description for showing the clickable file path copy badge in the header"
+  },
+  "popup_show_open_file_label": {
+    "message": "Show open file page button",
+    "description": "Toggle label for showing the Open file page button in the header"
+  },
+  "popup_show_open_file_desc": {
+    "message": "Show the button to open the standard blob page (↗)",
+    "description": "Description for showing the Open file page button in the header"
   }
 }

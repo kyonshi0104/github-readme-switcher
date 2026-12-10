@@ -7,6 +7,8 @@ const langListEl = document.getElementById('lang-list') as HTMLUListElement;
 const langSelectEl = document.getElementById('lang-select') as HTMLSelectElement;
 const langAddBtn = document.getElementById('lang-add-btn') as HTMLButtonElement;
 const maxDirectTabsSelect = document.getElementById('max-direct-tabs') as HTMLSelectElement;
+const showCopyPathInput = document.getElementById('show-copy-path') as HTMLInputElement;
+const showOpenFileInput = document.getElementById('show-open-file') as HTMLInputElement;
 const saveStatusEl = document.getElementById('save-status') as HTMLSpanElement;
 
 let currentSettings: ExtensionSettings;
@@ -116,6 +118,8 @@ function renderPreferredList(): void {
 function renderAll(): void {
   autoSwitchInput.checked = currentSettings.autoSwitch;
   maxDirectTabsSelect.value = String(currentSettings.maxDirectTabs);
+  showCopyPathInput.checked = currentSettings.showCopyPathButton;
+  showOpenFileInput.checked = currentSettings.showOpenFileButton;
   renderPreferredList();
   renderLanguageOptions();
 }
@@ -152,6 +156,14 @@ async function init(): Promise<void> {
 
   maxDirectTabsSelect.addEventListener('change', () => {
     void updateSettings({ maxDirectTabs: Number(maxDirectTabsSelect.value) });
+  });
+
+  showCopyPathInput.addEventListener('change', () => {
+    void updateSettings({ showCopyPathButton: showCopyPathInput.checked });
+  });
+
+  showOpenFileInput.addEventListener('change', () => {
+    void updateSettings({ showOpenFileButton: showOpenFileInput.checked });
   });
 
   langAddBtn.addEventListener('click', () => {

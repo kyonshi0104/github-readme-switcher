@@ -2,7 +2,7 @@ import type { LocalizedReadmeEntry } from '../detector.js';
 import type { ReadmeOverviewDom } from '../github/overview-dom.js';
 import { mountCustomOutlinePopover } from '../outline.js';
 import type { RepoContext } from '../resolver.js';
-import { mountHeaderStatus } from './header-status.js';
+import { type HeaderStatusOptions, mountHeaderStatus } from './header-status.js';
 import { mountLanguageTabs } from './language-tabs.js';
 
 export interface UIHandlers {
@@ -38,6 +38,7 @@ export function mountOverviewUI(
   directTabs: readonly LocalizedReadmeEntry[],
   overflowTabs: readonly LocalizedReadmeEntry[],
   handlers: UIHandlers,
+  headerStatusOptions?: HeaderStatusOptions,
 ): InjectedOverviewUI {
   for (const stale of dom.overviewRoot.querySelectorAll('[data-gh-readme-ext-ui]')) {
     stale.remove();
@@ -52,7 +53,7 @@ export function mountOverviewUI(
   const languageTabs = mountLanguageTabs(doc, dom, directTabs, overflowTabs, handlers, signal);
 
   // 2. Mount right-side header status bar & Edit link synchronization
-  const headerStatus = mountHeaderStatus(doc, dom, signal);
+  const headerStatus = mountHeaderStatus(doc, dom, signal, headerStatusOptions);
 
   // 3. Create non-destructive sibling custom viewer as a direct child of `overviewRoot`
   //    inheriting `nativeBodyContainer`'s Primer padding/box classes (`Box_2__...` / `Box-body`)

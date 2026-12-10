@@ -7,6 +7,10 @@ export interface ExtensionSettings {
   preferredLanguages: string[];
   /** Maximum number of non-default README tabs shown directly before overflowing into dropdown */
   maxDirectTabs: number;
+  /** Show the clickable file path copy badge in the header when viewing a non-default Markdown file */
+  showCopyPathButton: boolean;
+  /** Show the "Open file page" external link button in the header when viewing a non-default Markdown file */
+  showOpenFileButton: boolean;
 }
 
 const STORAGE_KEY = 'gh_readme_switcher_settings';
@@ -60,6 +64,8 @@ export function createDefaultSettings(navigatorLanguages?: readonly string[]): E
     autoSwitch: true,
     preferredLanguages: deriveDefaultPreferredLanguages(navigatorLanguages),
     maxDirectTabs: 2,
+    showCopyPathButton: true,
+    showOpenFileButton: true,
   };
 }
 
@@ -92,10 +98,18 @@ export function normalizeSettings(
       ? Math.max(0, Math.min(8, Math.trunc(raw.maxDirectTabs)))
       : defaults.maxDirectTabs;
 
+  const showCopyPathButton =
+    typeof raw.showCopyPathButton === 'boolean' ? raw.showCopyPathButton : defaults.showCopyPathButton;
+
+  const showOpenFileButton =
+    typeof raw.showOpenFileButton === 'boolean' ? raw.showOpenFileButton : defaults.showOpenFileButton;
+
   return {
     autoSwitch,
     preferredLanguages,
     maxDirectTabs,
+    showCopyPathButton,
+    showOpenFileButton,
   };
 }
 

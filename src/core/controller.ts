@@ -249,7 +249,12 @@ export class ReadmeExtensionController {
         const currentRoute = this.router.getCurrentRoute();
         this.router.navigate({ ...currentRoute, hash }, { mode: 'push' });
       },
-    });
+    },
+    {
+      showCopyPathButton: this.settings.showCopyPathButton,
+      showOpenFileButton: this.settings.showOpenFileButton,
+    },
+    );
 
     // Preserve listener registration order: native tab coexistence -> capture-phase link interception
     this.nativeTabCoexistence = bindNativeTabCoexistence(dom, this.pageAbort.signal, {

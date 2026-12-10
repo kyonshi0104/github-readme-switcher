@@ -2,6 +2,11 @@ import { locateRightStatusMount, type ReadmeOverviewDom } from '../github/overvi
 import { buildBlobUrl, buildEditUrl, type RepoContext } from '../resolver.js';
 import { EXTERNAL_ICON_SVG, parseSvg } from './icons.js';
 
+export interface HeaderStatusOptions {
+  showCopyPathButton?: boolean;
+  showOpenFileButton?: boolean;
+}
+
 export interface HeaderStatusController {
   showFile(context: RepoContext, path: string, ref: string): void;
   showDefault(context: RepoContext): void;
@@ -43,7 +48,11 @@ export function mountHeaderStatus(
   doc: Document,
   dom: ReadmeOverviewDom,
   signal: AbortSignal,
+  options?: HeaderStatusOptions,
 ): HeaderStatusController {
+  const showCopyPathButton = options?.showCopyPathButton ?? true;
+  const showOpenFileButton = options?.showOpenFileButton ?? true;
+  const hasVisibleControls = showCopyPathButton || showOpenFileButton;
   const win = doc.defaultView ?? window;
 
   const rightStatusAnchor = doc.createElement('div');
@@ -192,7 +201,8 @@ export function mountHeaderStatus(
     }
 
     // Try shrinking only the path badge while staying in 0-width overlay mode
-    const extraNonPathWidth = (spinnerEl.hidden ? 0 : 20) + OVERLAY_ICON_AND_GAP_PX;
+    const extraNonPathWidth =
+      (spinnerEl.hidden ? 0 : 20) + (openBlobBtn.hidden ? 0 : OVERLAY_ICON_AND_GAP_PX);
     const allowablePathWidth = availableSpace - extraNonPathWidth;
     if (!pathBadge.hidden && allowablePathWidth >= OVERLAY_MIN_PATH_WIDTH_PX) {
       setOverlayMode(Math.min(OVERLAY_DEFAULT_MAX_PATH_PX, allowablePathWidth));
@@ -285,13 +295,17 @@ export function mountHeaderStatus(
       pathBadge.removeAttribute('data-copied');
       pathBadge.textContent = currentCompactLabel;
       pathBadge.title = `${path} — Click to copy path`;
-      pathBadge.hidden = false;
+      pathBadge.hidden = !showCopyPathButton;
       openBlobBtn.href = blobHref;
-      openBlobBtn.hidden = false;
+      openBlobBtn.hidden = !showOpenFileButton;
       ensureMounted();
-      rightStatusAnchor.hidden = false;
+      rightStatusAnchor.hidden = !hasVisibleControls && spinnerEl.hidden;
       syncEditLinkHref(context, path, ref);
-      scheduleEvaluateLayout(true);
+      if (!rightStatusAnchor.hidden) {
+        scheduleEvaluateLayout(true);
+      } else {
+        setOverlayMode(null);
+      }
     },
 
     showDefault(context) {
@@ -322,7 +336,7 @@ export function mountHeaderStatus(
         }
         rightStatusAnchor.hidden = false;
         scheduleEvaluateLayout(false);
-      } else if (!currentActivePath) {
+      } else if (!currentActivePath || !hasVisibleControls) {
         rightStatusAnchor.hidden = true;
         setOverlayMode(null);
       }
@@ -330,6 +344,11 @@ export function mountHeaderStatus(
 
     hideSpinner() {
       spinnerEl.hidden = true;
+      if (!currentActivePath || !hasVisibleControls) {
+        rightStatusAnchor.hidden = true;
+        setOverlayMode(null);
+        return;
+      }
       scheduleEvaluateLayout(false);
     },
 

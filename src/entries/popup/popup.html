@@ -69,6 +69,24 @@
           </select>
         </label>
       </section>
+
+      <section class="setting-section">
+        <label class="toggle-row" for="show-copy-path">
+          <div class="setting-copy">
+            <span class="setting-label" data-i18n="popup_show_copy_path_label">Show copy path button</span>
+            <span class="setting-desc" data-i18n="popup_show_copy_path_desc">Show the clickable file path badge in the header</span>
+          </div>
+          <input type="checkbox" id="show-copy-path" class="toggle-input" />
+        </label>
+
+        <label class="toggle-row" for="show-open-file">
+          <div class="setting-copy">
+            <span class="setting-label" data-i18n="popup_show_open_file_label">Show open file page button</span>
+            <span class="setting-desc" data-i18n="popup_show_open_file_desc">Show the button to open the standard blob page (↗)</span>
+          </div>
+          <input type="checkbox" id="show-open-file" class="toggle-input" />
+        </label>
+      </section>
     </main>
     <script type="module" src="./popup.ts"></script>
   </body>

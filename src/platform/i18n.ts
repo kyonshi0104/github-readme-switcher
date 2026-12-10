@@ -13,7 +13,11 @@ export type MessageKey =
   | 'popup_remove'
   | 'popup_max_direct_tabs_label'
   | 'popup_max_direct_tabs_desc'
-  | 'popup_max_direct_tabs_zero';
+  | 'popup_max_direct_tabs_zero'
+  | 'popup_show_copy_path_label'
+  | 'popup_show_copy_path_desc'
+  | 'popup_show_open_file_label'
+  | 'popup_show_open_file_desc';
 
 const DEFAULT_MESSAGES: Record<MessageKey, string> = {
   popup_saved: 'Saved',
@@ -31,6 +35,10 @@ const DEFAULT_MESSAGES: Record<MessageKey, string> = {
   popup_max_direct_tabs_label: 'Max direct tabs',
   popup_max_direct_tabs_desc: 'Extra languages appear in the 🌐 menu',
   popup_max_direct_tabs_zero: '0 (All in 🌐)',
+  popup_show_copy_path_label: 'Show copy path button',
+  popup_show_copy_path_desc: 'Show the clickable file path badge in the header',
+  popup_show_open_file_label: 'Show open file page button',
+  popup_show_open_file_desc: 'Show the button to open the standard blob page (↗)',
 };
 
 interface RawI18nApi {

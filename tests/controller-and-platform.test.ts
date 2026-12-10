@@ -5,7 +5,7 @@ import { ReadmeExtensionController } from '../src/core/controller.js';
 import { MarkdownFetcher } from '../src/core/fetcher.js';
 import { applyI18n, getMessage } from '../src/platform/i18n.js';
 import { createManifest } from '../src/platform/manifest.js';
-import { loadSettings, normalizeSettings, saveSettings } from '../src/platform/storage.js';
+import { type ExtensionSettings, loadSettings, normalizeSettings, saveSettings } from '../src/platform/storage.js';
 
 function setupRepoRootDom(): void {
   window.history.replaceState(null, '', '/acme/project');
@@ -135,11 +135,15 @@ describe('platform manifest and storage', () => {
       autoSwitch: false,
       preferredLanguages: ['JP', 'zh_CN', 'invalid_code'],
       maxDirectTabs: 3,
+      showCopyPathButton: false,
+      showOpenFileButton: true,
     });
     expect(updated).toEqual({
       autoSwitch: false,
       preferredLanguages: ['ja', 'zh-cn'],
       maxDirectTabs: 3,
+      showCopyPathButton: false,
+      showOpenFileButton: true,
     });
 
     const loaded = await loadSettings();
@@ -147,6 +151,21 @@ describe('platform manifest and storage', () => {
 
     delete (globalThis as unknown as Record<string, unknown>).chrome;
     expect(normalizeSettings(null, updated)).toEqual(updated);
+
+    // Legacy stored settings without button visibility fields default to true
+    expect(
+      normalizeSettings({
+        autoSwitch: false,
+        preferredLanguages: ['ja'],
+        maxDirectTabs: 1,
+      }),
+    ).toEqual({
+      autoSwitch: false,
+      preferredLanguages: ['ja'],
+      maxDirectTabs: 1,
+      showCopyPathButton: true,
+      showOpenFileButton: true,
+    });
   });
 });
 
@@ -204,6 +223,8 @@ describe('ReadmeExtensionController integration', () => {
           autoSwitch: true,
           preferredLanguages: ['ja'],
           maxDirectTabs: 2,
+          showCopyPathButton: true,
+          showOpenFileButton: true,
         }),
       });
 
@@ -305,6 +326,8 @@ describe('ReadmeExtensionController integration', () => {
           autoSwitch: false,
           preferredLanguages: ['ja'],
           maxDirectTabs: 2,
+          showCopyPathButton: true,
+          showOpenFileButton: true,
         }),
       });
 
@@ -398,6 +421,8 @@ describe('ReadmeExtensionController integration', () => {
           autoSwitch: false,
           preferredLanguages: ['ja'],
           maxDirectTabs: 2,
+          showCopyPathButton: true,
+          showOpenFileButton: true,
         }),
       });
 
@@ -578,6 +603,8 @@ describe('ReadmeExtensionController integration', () => {
           autoSwitch: true,
           preferredLanguages: ['ja'],
           maxDirectTabs: 2,
+          showCopyPathButton: true,
+          showOpenFileButton: true,
         }),
       });
 
@@ -626,6 +653,98 @@ describe('ReadmeExtensionController integration', () => {
         const statusAnchor = document.querySelector<HTMLElement>('[data-gh-readme-ext-ui="header-status"]')!;
         expect(statusAnchor.parentElement?.id).toBe('slot-rehydrated');
         expect(statusAnchor.hidden).toBe(false);
+      });
+    } finally {
+      globalThis.fetch = origFetch;
+    }
+  });
+
+  it('toggles copy path and open file page header buttons independently via settings while preserving Edit link sync', async () => {
+    const origFetch = globalThis.fetch;
+    globalThis.fetch = vi.fn(async () => {
+      return new Response('<article class="markdown-body"><h1>日本語 README</h1></article>', {
+        status: 200,
+        headers: { 'content-type': 'text/html' },
+      });
+    }) as unknown as typeof fetch;
+
+    const settingsListeners: Array<(next: ExtensionSettings) => void> = [];
+    const emitSettings = (next: ExtensionSettings): void => {
+      for (const listener of settingsListeners) {
+        listener(next);
+      }
+    };
+
+    try {
+      controller = new ReadmeExtensionController({
+        doc: document,
+        win: window,
+        fetcher: new MarkdownFetcher(),
+        getSettings: async () => ({
+          autoSwitch: true,
+          preferredLanguages: ['ja'],
+          maxDirectTabs: 2,
+          showCopyPathButton: false,
+          showOpenFileButton: true,
+        }),
+        subscribeSettings: (listener) => {
+          settingsListeners.push(listener);
+          return () => {
+            const idx = settingsListeners.indexOf(listener);
+            if (idx >= 0) settingsListeners.splice(idx, 1);
+          };
+        },
+      });
+
+      await controller.start();
+
+      // 1. Only open file page button visible
+      await vi.waitFor(() => {
+        const viewer = document.querySelector<HTMLElement>('[data-gh-readme-ext-viewer]');
+        expect(viewer?.hidden).toBe(false);
+      });
+
+      let statusAnchor = document.querySelector<HTMLElement>('[data-gh-readme-ext-ui="header-status"]')!;
+      expect(statusAnchor.hidden).toBe(false);
+      expect(statusAnchor.querySelector<HTMLElement>('.gh-readme-ext-path-link')?.hidden).toBe(true);
+      expect(statusAnchor.querySelector<HTMLElement>('.gh-readme-ext-icon-btn')?.hidden).toBe(false);
+      expect(document.getElementById('native-edit-link')?.getAttribute('href')).toBe(
+        '/acme/project/edit/main/README.ja.md',
+      );
+
+      // 2. Both buttons hidden -> status anchor hidden after load, Edit link still synced
+      emitSettings({
+        autoSwitch: true,
+        preferredLanguages: ['ja'],
+        maxDirectTabs: 2,
+        showCopyPathButton: false,
+        showOpenFileButton: false,
+      });
+
+      await vi.waitFor(() => {
+        statusAnchor = document.querySelector<HTMLElement>('[data-gh-readme-ext-ui="header-status"]')!;
+        expect(statusAnchor.hidden).toBe(true);
+        expect(statusAnchor.querySelector<HTMLElement>('.gh-readme-ext-path-link')?.hidden).toBe(true);
+        expect(statusAnchor.querySelector<HTMLElement>('.gh-readme-ext-icon-btn')?.hidden).toBe(true);
+      });
+      expect(document.getElementById('native-edit-link')?.getAttribute('href')).toBe(
+        '/acme/project/edit/main/README.ja.md',
+      );
+
+      // 3. Only copy path button visible
+      emitSettings({
+        autoSwitch: true,
+        preferredLanguages: ['ja'],
+        maxDirectTabs: 2,
+        showCopyPathButton: true,
+        showOpenFileButton: false,
+      });
+
+      await vi.waitFor(() => {
+        statusAnchor = document.querySelector<HTMLElement>('[data-gh-readme-ext-ui="header-status"]')!;
+        expect(statusAnchor.hidden).toBe(false);
+        expect(statusAnchor.querySelector<HTMLElement>('.gh-readme-ext-path-link')?.hidden).toBe(false);
+        expect(statusAnchor.querySelector<HTMLElement>('.gh-readme-ext-icon-btn')?.hidden).toBe(true);
       });
     } finally {
       globalThis.fetch = origFetch;

@@ -58,5 +58,21 @@
   "popup_max_direct_tabs_zero": {
     "message": "0 (すべて🌐)",
     "description": "Option label when zero direct tabs are shown"
+  },
+  "popup_show_copy_path_label": {
+    "message": "パスコピーボタンを表示",
+    "description": "Toggle label for showing the clickable file path copy badge in the header"
+  },
+  "popup_show_copy_path_desc": {
+    "message": "ヘッダーにクリックでパスをコピーできるバッジを表示します",
+    "description": "Description for showing the clickable file path copy badge in the header"
+  },
+  "popup_show_open_file_label": {
+    "message": "ファイルページを開くボタンを表示",
+    "description": "Toggle label for showing the Open file page button in the header"
+  },
+  "popup_show_open_file_desc": {
+    "message": "標準のファイルページを開くボタン（↗）を表示します",
+    "description": "Description for showing the Open file page button in the header"
   }
 }
