@@ -1,6 +1,6 @@
 {
   "name": "github-readme-extension",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "description": "Browser extension that adds localized README tabs and inline Markdown navigation on GitHub repository pages.",
   "type": "module",
